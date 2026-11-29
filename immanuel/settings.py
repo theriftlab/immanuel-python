@@ -216,6 +216,21 @@ class Config:
             calc.TRINE,
             calc.SEXTILE,
             calc.QUINCUNX,
+            calc.QUINTILE,
+            calc.BIQUINTILE,
+            calc.SEMISEXTILE,
+            calc.SEMISQUARE,
+            calc.SESQUISQUARE,
+        ]
+        self.unaspected_objects = [
+            chart.DESC,
+            chart.IC,
+            chart.SOUTH_NODE,
+            chart.TRUE_SOUTH_NODE,
+        ]
+        self.unaspected_groups = [
+            chart.ANGLES,
+            chart.NODES,
         ]
         self.aspect_names = {}
         self._default_aspect_rule = ChainMap(
@@ -225,7 +240,7 @@ class Config:
             {"initiate": self._aspects, "receive": self._aspects}
         )
         self._point_aspect_rule = ChainMap(
-            {"initiate": [calc.CONJUNCTION], "receive": self._aspects}
+            {"initiate": self._aspects, "receive": self._aspects}
         )
         self._aspect_rules = ChainMap()
         for index in chart.PLANETS:
@@ -383,12 +398,11 @@ def _freeze(value: Any) -> Any:
     return value
 
 
+""" Default, frozen Config instance. """
 DEFAULTS = FrozenConfig(Config())
 
 
-"""
-Everything below is global / per-process rather than per-chart.
-"""
+""" Everything below is global / per-process rather than per-chart. """
 
 _DEFAULT_SWE_FILE_PATH = os.path.join(
     os.path.dirname(__file__), "resources", "ephemeris"

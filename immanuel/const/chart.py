@@ -204,6 +204,13 @@ POINTS = (
     PART_OF_EROS,
 )
 
+NODES = (
+    NORTH_NODE,
+    SOUTH_NODE,
+    TRUE_NORTH_NODE,
+    TRUE_SOUTH_NODE,
+)
+
 """ Traditional sect planets. """
 SECT_PLANETS = (
     SUN,
