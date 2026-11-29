@@ -56,23 +56,31 @@ def test_between(objects):
 
 def test_for_object(objects):
     config = Config()
-    # astro.com chart visual does not include aspects to Asc but its aspects table does
-    config.aspect_rules[chart.ASC] = config.default_aspect_rule
     a = aspect.for_object(objects[chart.SUN], objects, config=config)
     assert sorted(tuple(a.keys())) == sorted(
-        (chart.ASC, chart.PART_OF_FORTUNE, chart.MOON, chart.MERCURY, chart.SATURN)
+        (
+            chart.ASC,
+            chart.PART_OF_FORTUNE,
+            chart.MOON,
+            chart.MERCURY,
+            chart.MARS,
+            chart.SATURN,
+            chart.PLUTO,
+            chart.CHIRON,
+        )
     )
     assert a[chart.ASC]["aspect"] == calc.SEXTILE
     assert a[chart.PART_OF_FORTUNE]["aspect"] == calc.CONJUNCTION
     assert a[chart.MOON]["aspect"] == calc.SEXTILE
     assert a[chart.MERCURY]["aspect"] == calc.CONJUNCTION
+    assert a[chart.MARS]["aspect"] == calc.SEMISQUARE
     assert a[chart.SATURN]["aspect"] == calc.TRINE
+    assert a[chart.PLUTO]["aspect"] == calc.SEMISEXTILE
+    assert a[chart.CHIRON]["aspect"] == calc.SEMISEXTILE
 
 
 def test_all(objects):
     config = Config()
-    # astro.com chart visual does not include aspects to Asc but its aspects table does
-    config.aspect_rules[chart.ASC] = config.default_aspect_rule
     all = aspect.all(objects, config=config)
     for index, aspect_list in all.items():
         for i, a in aspect_list.items():
@@ -83,8 +91,6 @@ def test_all(objects):
 
 def test_by_type(objects):
     config = Config()
-    # astro.com chart visual does not include aspects to Asc but its aspects table does
-    config.aspect_rules[chart.ASC] = config.default_aspect_rule
     config.aspects = [
         calc.CONJUNCTION,
         calc.OPPOSITION,
@@ -102,10 +108,10 @@ def test_synastry(objects, partner_objects):
     synastry = aspect.synastry(objects, partner_objects)
     # Due to the sheer number of aspects between 2 charts, we spot-check the sun against
     # astro.com
-    sun = synastry[chart.SUN]
-    assert chart.TRUE_NORTH_NODE in sun
-    assert sun[chart.TRUE_NORTH_NODE]["aspect"] == calc.OPPOSITION
-    assert chart.TRUE_SOUTH_NODE in sun
-    assert sun[chart.TRUE_SOUTH_NODE]["aspect"] == calc.CONJUNCTION
-    assert chart.VENUS in sun
-    assert sun[chart.VENUS]["aspect"] == calc.SQUARE
+    sun_aspects = synastry[chart.SUN]
+    assert chart.TRUE_NORTH_NODE in sun_aspects
+    assert sun_aspects[chart.TRUE_NORTH_NODE]["aspect"] == calc.OPPOSITION
+    assert chart.VENUS in sun_aspects
+    assert sun_aspects[chart.VENUS]["aspect"] == calc.SQUARE
+    assert chart.SATURN in sun_aspects
+    assert sun_aspects[chart.SATURN]["aspect"] == calc.SESQUISQUARE
