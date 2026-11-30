@@ -127,10 +127,13 @@ class Chart:
         """Set the chart's aspects based on the generated data. Since this is
         step common to all chart types, we do it in the base class."""
         self._aspects = (
-            aspect.all(self._objects, config=self._config)
+            aspect.all_by_object(self._objects, self._config)
             if self._aspects_to is None
             else aspect.synastry(
-                self._objects, self._aspects_to._objects, config=self._config
+                self._objects,
+                self._aspects_to._objects,
+                freeze_target_speeds=self._type in (chart.TRANSITS, chart.PROGRESSED),
+                config=self._config,
             )
         )
 

@@ -160,7 +160,7 @@ def test_aspect_pattern(aspect_objects):
             for index, lon in zip(aspect_objects, angles)
         }
         # test straightforward patterns
-        aspects = aspect.all(test_objects, config=config)
+        aspects = aspect.all_by_object(test_objects, config)
         aspect_patterns = pattern.aspect_patterns(aspects)
         assert pattern_type in aspect_patterns
         assert len(aspect_patterns[pattern_type]) == 1
@@ -169,7 +169,7 @@ def test_aspect_pattern(aspect_objects):
         assert all(size == 1 for size in vertex_sizes)
         # test conjunct vertices by adding Pluto conjunct Sun for every pattern
         test_objects[chart.PLUTO] = aspect_objects[chart.PLUTO] | {"lon": 0.0}
-        aspects = aspect.all(test_objects, config=config)
+        aspects = aspect.all_by_object(test_objects, config)
         aspect_patterns = pattern.aspect_patterns(aspects)
         assert pattern_type in aspect_patterns
         assert len(aspect_patterns[pattern_type]) == 1
@@ -203,11 +203,11 @@ def test_aspect_pattern(aspect_objects):
             "lon": 180.0,
         },
     }
-    aspects = aspect.all(test_objects, config=config)
-    aspect_patterns = pattern.aspect_patterns(aspects, config=config)
+    aspects = aspect.all_by_object(test_objects, config)
+    aspect_patterns = pattern.aspect_patterns(aspects, config)
     assert calc.T_SQUARE not in aspect_patterns
     config.aspect_pattern_objects.append(chart.ASC)
-    aspect_patterns = pattern.aspect_patterns(aspects, config=config)
+    aspect_patterns = pattern.aspect_patterns(aspects, config)
     assert calc.T_SQUARE in aspect_patterns
 
 

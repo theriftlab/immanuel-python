@@ -41,7 +41,12 @@ def partner_objects():
 
 
 def test_between(objects):
-    a = aspect.between(objects[chart.SUN], objects[chart.MOON])
+    a = aspect.between(
+        objects[chart.SUN],
+        objects[chart.MOON],
+        same_chart=True,
+        freeze_target_speeds=False,
+    )
     assert a["active"] == chart.MOON
     assert a["passive"] == chart.SUN
     assert a["aspect"] == calc.SEXTILE
@@ -55,8 +60,9 @@ def test_between(objects):
 
 
 def test_for_object(objects):
-    config = Config()
-    a = aspect.for_object(objects[chart.SUN], objects, config=config)
+    a = aspect.for_object(
+        objects[chart.SUN], objects, same_chart=True, freeze_target_speeds=False
+    )
     assert sorted(tuple(a.keys())) == sorted(
         (
             chart.ASC,
@@ -80,8 +86,7 @@ def test_for_object(objects):
 
 
 def test_all(objects):
-    config = Config()
-    all = aspect.all(objects, config=config)
+    all = aspect.all_by_object(objects)
     for index, aspect_list in all.items():
         for i, a in aspect_list.items():
             assert i in all
@@ -98,14 +103,14 @@ def test_by_type(objects):
         calc.TRINE,
         calc.SEXTILE,
     ]  # Copy astro.com's "only major aspects"
-    by_type = aspect.by_type(objects, config=config)
+    by_type = aspect.all_by_type(objects, config)
     assert sorted(tuple(by_type.keys())) == sorted(
         (calc.CONJUNCTION, calc.OPPOSITION, calc.SQUARE, calc.TRINE, calc.SEXTILE)
     )
 
 
 def test_synastry(objects, partner_objects):
-    synastry = aspect.synastry(objects, partner_objects)
+    synastry = aspect.synastry(objects, partner_objects, freeze_target_speeds=False)
     # Due to the sheer number of aspects between 2 charts, we spot-check the sun against
     # astro.com
     sun_aspects = synastry[chart.SUN]
