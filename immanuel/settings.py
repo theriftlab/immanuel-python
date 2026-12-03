@@ -208,12 +208,12 @@ class Config:
             calc.SQUARE,
             calc.TRINE,
             calc.SEXTILE,
+            calc.SEMISQUARE,
+            calc.SESQUISQUARE,
+            calc.SEMISEXTILE,
             calc.QUINCUNX,
             calc.QUINTILE,
             calc.BIQUINTILE,
-            calc.SEMISEXTILE,
-            calc.SEMISQUARE,
-            calc.SESQUISQUARE,
         ]
         self.unaspected_objects = [
             chart.DESC,

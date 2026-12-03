@@ -566,6 +566,13 @@ def test_progressed(native, lat, lon, pdt):
     assert chart.VENUS in progressed_chart.weightings.elements.earth
     assert chart.VENUS in progressed_chart.weightings.modalities.cardinal
     assert chart.VENUS in progressed_chart.weightings.quadrants.third
+    # Check pointing aspects to natal have made aspecting objects active
+    natal_chart = charts.Natal(native)
+    progressed_chart = charts.Progressed(native, pdt, aspects_to=natal_chart)
+    for index, aspect_list in progressed_chart.aspects.items():
+        for aspected_index, aspect in aspect_list.items():
+            assert aspect.active == index
+            assert aspect.passive == aspected_index
 
 
 def test_composite(native, lat, lon, partner, partner_lat, partner_lon):
@@ -718,10 +725,14 @@ def test_transits(native, lat, lon):
         str(h) for h in native_houses_transits_chart.houses.values()
     ]
     transit_houses_transits_chart = charts.Transits(lat, lon, aspects_to=native_chart)
-
     assert [str(h) for h in native_chart.houses.values()] != [
         str(h) for h in transit_houses_transits_chart.houses.values()
     ]
+    # Check pointing aspects to natal have made aspecting objects active
+    for index, aspect_list in native_houses_transits_chart.aspects.items():
+        for aspected_index, aspect in aspect_list.items():
+            assert aspect.active == index
+            assert aspect.passive == aspected_index
 
 
 def test_synastry(native, partner):
