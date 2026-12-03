@@ -439,9 +439,14 @@ A list of which aspects to calculate and include in the chart. This setting casc
 ```python
 [
     calc.CONJUNCTION, calc.OPPOSITION, calc.SQUARE, calc.TRINE, calc.SEXTILE,
-    calc.QUINCUNX,
+    calc.QUINCUNX, calc.QUINTILE, calc.BIQUINTILE, calc.SEMISEXTILE,
+    calc.SEMISQUARE, calc.SESQUISQUARE,
 ]
 ```
+
+These are the same eleven aspects astro.com calculates by default.
+
+The order of this list is also its priority. Two chart objects can only form one aspect with each other, so if their distance falls within the orbs of two different aspects, the one earlier in this list wins. With the default orbs no two aspects overlap, so this only matters if you widen some orbs or add aspects of your own.
 
 Available options:
 
@@ -460,7 +465,11 @@ Available options:
 | `calc.QUINTILE` | 72.0° |
 | `calc.BIQUINTILE` | 144.0° |
 
-You may add your own aspects here - simply `append()` a `float` value that defines the aspect's angle. Then, in order for the chart to generate successfully, you will need to supply a string for the new aspect's name under `aspect_names`.
+The septile is available but is not calculated by default, again matching astro.com.
+
+You may add your own aspects here - simply `append()` a `float` value that defines the aspect's angle. Then, in order for the chart to generate successfully, you will need to supply a string for the new aspect's name under `aspect_names`. If your aspect's orb might overlap another aspect's and you want yours to win, `insert()` it earlier in the list instead.
+
+To bring back the smaller list of aspects Immanuel calculated before version 1.9, see [Restoring pre-1.9 aspects](#restoring-pre-19-aspects) below.
 
 ### `aspect_names`
 
@@ -487,18 +496,46 @@ for aspect in natal.aspects[chart.MOON].values():
 # ...
 ```
 
-### `major_aspects`
+### `unaspected_objects`
 
-Which aspects are considered significant, and will therefore take precedence over any other competing aspects when orbs overlap. To ensure any custom aspect you might have added wins out, you may wish to add it here and remove any that it's likely to clash with. Default:
+A list of chart objects that never form aspects, in any chart. They still appear in the chart's `objects` with their positions, houses and so on, but they will have no entry in its `aspects`. Default:
 
 ```python
 [
-    calc.CONJUNCTION,
-    calc.OPPOSITION,
-    calc.SQUARE,
-    calc.TRINE,
-    calc.SEXTILE,
+    chart.DESC,
+    chart.IC,
+    chart.SOUTH_NODE,
+    chart.TRUE_SOUTH_NODE,
 ]
+```
+
+Each of these is always exactly opposite another chart object - the Ascendant, the Midheaven and the two North Nodes - so its aspects would only repeat theirs. This also matches astro.com's aspect behavior. It applies to synastry and transits as well, so a transiting planet will not aspect the IC either.
+
+To give these chart objects aspects again, set this to an empty list:
+
+```python
+config.unaspected_objects = []
+```
+
+### `unaspected_groups`
+
+A list of groups of chart objects which do not aspect each other within the same chart. Each group is a tuple or list of chart object indices. Default:
+
+```python
+[
+    chart.ANGLES,
+    chart.NODES,
+]
+```
+
+`chart.ANGLES` contains the Ascendant, Descendant, Midheaven and IC, and `chart.NODES` contains the mean and true North and South Nodes. Within one chart the angles are always a fixed distance from each other, and so are the nodes, so any aspect between two of them is fairly useless data. A pair of objects will have their aspects skipped if any one group contains both of them.
+
+This only applies within a single chart. In a chart created with `aspects_to`, such as a synastry, one chart's Ascendant can still aspect the other chart's Midheaven, and one chart's North Node can still aspect the other's.
+
+To let every chart object aspect every other, set this to an empty list:
+
+```python
+config.unaspected_groups = []
 ```
 
 ### `default_aspect_rule`
@@ -507,8 +544,10 @@ A dict which specifies a chart object's default aspect behavior. If a chart obje
 
 | Key | Value |
 | --- | --- |
-| `initiate` | List of aspects a chart object can create when it is the active body. |
-| `receive` | List of aspects a chart object can receive when it is the passive body. |
+| `initiate` | List of aspects a chart object can initiate. |
+| `receive` | List of aspects a chart object can receive. |
+
+An aspect is allowed between two chart objects if either of them can initiate it and the other can receive it. It does not matter which of the two is moving faster: the faster one is still labelled the active object in the aspect's data, but the rules are checked in both directions.
 
 Default:
 
@@ -538,12 +577,12 @@ A dict of aspect rules, as above, which is inherited by the calculated points' a
 
 ```python
 {
-    "initiate": [calc.CONJUNCTION],
+    "initiate": self.aspects,
     "receive": self.aspects,
 }
 ```
 
-That is, points and angles can only initiate a conjunction by default, but can receive anything.
+This is identical to `planet_aspect_rule` by default. The two are kept separate so that you can give the points and angles different rules from the planets.
 
 ### `aspect_rules`
 
@@ -695,6 +734,52 @@ Default:
     chart.INTERPOLATED_LILITH: self.point_orbs,
 }
 ```
+
+### Restoring pre-1.9 aspects
+
+Version 1.9 changed Immanuel's aspect defaults to match astro.com's, which means charts now have more aspects than before. Compared with version 1.8:
+
+* the quintile, biquintile, semisextile, semisquare and sesquisquare are calculated by default;
+* points and angles can initiate every aspect rather than only conjunctions;
+* the Descendant, IC and both South Nodes have no aspects, and the angles and nodes no longer aspect each other within a chart (see [`unaspected_objects`](#unaspected_objects) and [`unaspected_groups`](#unaspected_groups));
+* aspect rules are checked in both directions, rather than only allowing what the faster chart object could initiate;
+* applying and separating aspects are worked out from both chart objects' speeds, and in a `Transits` or `Progressed` chart with `aspects_to` the other chart is held still;
+* an exact conjunction either side of 0° Aries is now correctly reported as exact.
+
+The first four are settings, so you can bring back 1.8's aspects with the following config:
+
+```python
+from immanuel import charts
+from immanuel.const import calc, chart
+
+
+config = charts.Config()
+
+# The aspects calculated by 1.8.
+config.aspects = [
+    calc.CONJUNCTION, calc.OPPOSITION, calc.SQUARE, calc.TRINE, calc.SEXTILE,
+    calc.QUINCUNX,
+]
+
+# No chart objects or groups left out.
+config.unaspected_objects = []
+config.unaspected_groups = []
+
+# Points and angles initiate conjunctions only.
+config.point_aspect_rule = {"initiate": [calc.CONJUNCTION]}
+
+# The angles and the Vertex move faster than any planet, so in 1.8 they
+# always initiated, and only formed conjunctions.
+for index in (chart.ASC, chart.DESC, chart.MC, chart.IC, chart.VERTEX):
+    config.aspect_rules[index] = {
+        "initiate": [calc.CONJUNCTION],
+        "receive": [calc.CONJUNCTION],
+    }
+```
+
+This finds every aspect 1.8 found, but it cannot reproduce 1.8 exactly. Version 1.8 applied only the faster chart object's rule, so whether an aspect between a planet and a point existed depended on which of the two happened to be moving faster at the time. With the config above you may see a few extra aspects involving the true nodes or True Lilith. Their speeds vary enough that in 1.8 they were sometimes the faster chart object, and could then only form a conjunction.
+
+The last two changes are bug fixes rather than settings, so some aspects' applying and separating labels will still differ from 1.8's.
 
 ### `mc_progression_method`
 

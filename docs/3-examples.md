@@ -75,7 +75,16 @@ partner_chart = charts.Natal(partner)
 native_chart = charts.Natal(native, aspects_to=partner_chart)
 ```
 
-Now `native_chart`'s planets/objects will aspect `partner_chart`'s planets/objects instead of its own. This makes things very flexible - a synastry chart can be created as above, with two natal charts, or a natal+transits chart can be created by passing a transits chart into a natal chart. It might also be useful to pass transits into a progressed or composite chart. You could even pass a composite chart into another composite chart to view synastry aspects between them.
+Now `native_chart`'s planets/objects will aspect `partner_chart`'s planets/objects instead of its own. This makes things very flexible - a synastry chart can be created as above, with two natal charts, or transits to a natal chart can be found by passing the natal chart into a transits chart:
+
+```python
+natal = charts.Natal(native)
+transits = charts.Transits("32n43", "117w09", aspects_to=natal)
+```
+
+It might also be useful to pass a natal or composite chart into a progressed chart, or a composite chart into a transits chart. You could even pass a composite chart into another composite chart to view synastry aspects between them.
+
+Applying and separating aspects are calculated depending on which chart class has its `aspects_to` arg filled. A `Transits` or `Progressed` chart treats the chart passed to it as standing still, so its own chart objects are always the active ones. For example, passing a natal chart to `Transits` as above will consider all of the transiting objects as active, forming aspects to the frozen natal chart objects. Every other chart class lets both charts' objects move, as in a synastry.
 
 Since a chart created this way only holds aspects between the two charts, it will not search them for aspect patterns. Its `aspect_patterns` property is still present, but every pattern type in it is empty. To find patterns, look at each chart on its own without `aspects_to`.
 
@@ -114,12 +123,19 @@ Moon 16°19'29" in Scorpio, 8th House, Direct
 ... etc.
 
 Aspects for Sun:
+ - Asc Sun Sextile within -05°00'48" (Applicative, Associate)
  - Sun Part of Fortune Conjunction within 00°41'15" (Applicative, Associate)
  - Moon Sun Sextile within -05°42'03" (Separative, Associate)
  - Mercury Sun Conjunction within 08°20'43" (Applicative, Associate)
+ - Sun Mars Semisquare within 02°32'00" (Applicative, Associate)
  - Sun Saturn Trine within -00°13'59" (Exact, Associate)
+ - Sun Pluto Semisextile within -00°50'23" (Applicative, Associate)
+ - Sun Chiron Semisextile within -01°01'21" (Applicative, Associate)
 Aspects for Moon:
+ - MC Moon Semisextile within -01°28'45" (Applicative, Associate)
+ - Vertex Moon Sextile within -02°58'50" (Separative, Associate)
  - Moon Sun Sextile within -05°42'03" (Separative, Associate)
+ - Moon Mercury Semisquare within 00°57'14" (Applicative, Associate)
  - Moon Saturn Opposition within -05°56'02" (Separative, Associate)
  - Moon Uranus Square within -01°30'10" (Separative, Associate)
 ... etc.

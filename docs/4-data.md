@@ -120,7 +120,7 @@ Aspect patterns are only searched for in a single chart's own aspects. A chart c
 }
 ```
 
-Note: quintiles and biquintiles are not calculated by default, so `grand_quintile` will never appear without those aspects being added to the config.
+Note: a grand quintile is made of quintiles and biquintiles, so if you remove those aspects from the [`aspects`](5-settings.md#aspects) setting, `grand_quintile` will always be empty.
 
 ### `natal.diurnal`
 
@@ -317,108 +317,174 @@ As you can see, this is similar to the Sun's data above, only a little simpler. 
 
 #### dict
 
-A dict keyed by the indices of all chart objects that have aspects. Each entry is a dict of Python objects, keyed by the indices of aspecting chart objects. If this sounds confusing, this is what the JSON structure would look like with all the actual aspect data removed:
+A dict keyed by the indices of all chart objects that have aspects. Each entry is a dict of Python objects, keyed by the indices of aspecting chart objects. By default the Descendant, IC and both South Nodes have no aspects, so they never appear here, and nor do aspects between angle or node pairs - see [`unaspected_objects`](5-settings.md#unaspected_objects) and [`unaspected_groups`](5-settings.md#unaspected_groups) in the Settings section. If this sounds confusing, this is what the JSON structure would look like with all the actual aspect data removed:
 
 ```json
 {
     "3000001": {
-        "4000005": <aspect object>
-    },
-    "3000003": {
-        "6000007": <aspect object>,
+        "4000001": <aspect object>,
+        "4000003": <aspect object>,
+        "4000004": <aspect object>,
+        "4000006": <aspect object>,
+        "4000008": <aspect object>,
         "4000010": <aspect object>,
+        "4000011": <aspect object>,
         "5000001": <aspect object>
     },
-    "6000003": {
-        "4000004": <aspect object>
-    },
-    "6000004": {
-        "4000004": <aspect object>,
-        "4000009": <aspect object>
-    },
-    "6000009": {
-        "4000001": <aspect object>,
-        "4000007": <aspect object>
-    },
-    "6000007": {
-        "3000003": <aspect object>,
-        "4000010": <aspect object>
-    },
     "4000001": {
-        "6000009": <aspect object>,
+        "3000001": <aspect object>,
+        "6000010": <aspect object>,
         "4000002": <aspect object>,
         "4000003": <aspect object>,
-        "4000007": <aspect object>
+        "4000006": <aspect object>,
+        "4000008": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
     },
-    "4000002": {
+    "4000003": {
+        "3000001": <aspect object>,
         "4000001": <aspect object>,
+        "4000002": <aspect object>,
+        "4000004": <aspect object>,
+        "4000006": <aspect object>,
+        "4000007": <aspect object>,
+        "4000008": <aspect object>,
+        "4000009": <aspect object>,
+        "4000010": <aspect object>
+    },
+    "4000004": {
+        "3000001": <aspect object>,
+        "6000003": <aspect object>,
+        "6000005": <aspect object>,
+        "4000003": <aspect object>,
+        "4000006": <aspect object>,
+        "4000007": <aspect object>,
+        "4000009": <aspect object>,
+        "4000010": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
+    },
+    "4000006": {
+        "3000001": <aspect object>,
+        "3000003": <aspect object>,
+        "4000001": <aspect object>,
+        "4000003": <aspect object>,
+        "4000004": <aspect object>,
         "4000007": <aspect object>,
         "4000008": <aspect object>
     },
-    "4000003": {
-        "4000001": <aspect object>,
-        "4000005": <aspect object>,
-        "4000006": <aspect object>,
-        "4000007": <aspect object>
-    },
-    "4000004": {
-        "6000003": <aspect object>,
-        "6000004": <aspect object>,
-        "4000005": <aspect object>,
-        "4000009": <aspect object>,
-        "4000010": <aspect object>
-    },
-    "4000005": {
-        "3000001": <aspect object>,
-        "4000003": <aspect object>,
-        "4000004": <aspect object>,
-        "4000006": <aspect object>
-    },
-    "4000006": {
-        "4000003": <aspect object>,
-        "4000005": <aspect object>,
-        "4000009": <aspect object>
-    },
-    "4000007": {
-        "6000009": <aspect object>,
-        "4000001": <aspect object>,
-        "4000002": <aspect object>,
-        "4000003": <aspect object>,
-        "4000008": <aspect object>,
-        "4000009": <aspect object>,
-        "4000010": <aspect object>,
-        "5000001": <aspect object>
-    },
     "4000008": {
+        "3000001": <aspect object>,
+        "3000003": <aspect object>,
+        "6000010": <aspect object>,
+        "4000001": <aspect object>,
         "4000002": <aspect object>,
-        "4000007": <aspect object>,
-        "4000010": <aspect object>,
-        "5000001": <aspect object>
-    },
-    "4000009": {
-        "6000004": <aspect object>,
-        "4000004": <aspect object>,
+        "4000003": <aspect object>,
         "4000006": <aspect object>,
-        "4000007": <aspect object>
+        "4000009": <aspect object>,
+        "4000010": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
     },
     "4000010": {
+        "3000001": <aspect object>,
+        "6000003": <aspect object>,
+        "6000005": <aspect object>,
+        "4000003": <aspect object>,
+        "4000004": <aspect object>,
+        "4000007": <aspect object>,
+        "4000008": <aspect object>
+    },
+    "4000011": {
+        "3000001": <aspect object>,
         "3000003": <aspect object>,
+        "6000010": <aspect object>,
         "6000007": <aspect object>,
+        "4000001": <aspect object>,
         "4000004": <aspect object>,
         "4000007": <aspect object>,
         "4000008": <aspect object>,
+        "4000009": <aspect object>,
         "5000001": <aspect object>
     },
     "5000001": {
+        "3000001": <aspect object>,
         "3000003": <aspect object>,
+        "6000010": <aspect object>,
+        "6000007": <aspect object>,
+        "4000001": <aspect object>,
+        "4000004": <aspect object>,
         "4000007": <aspect object>,
         "4000008": <aspect object>,
+        "4000009": <aspect object>,
+        "4000011": <aspect object>
+    },
+    "3000003": {
+        "6000005": <aspect object>,
+        "6000007": <aspect object>,
+        "4000002": <aspect object>,
+        "4000006": <aspect object>,
+        "4000008": <aspect object>,
+        "4000009": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
+    },
+    "6000005": {
+        "3000003": <aspect object>,
+        "4000002": <aspect object>,
+        "4000004": <aspect object>,
+        "4000007": <aspect object>,
         "4000010": <aspect object>
+    },
+    "6000007": {
+        "3000003": <aspect object>,
+        "4000009": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
+    },
+    "4000002": {
+        "3000003": <aspect object>,
+        "6000005": <aspect object>,
+        "4000001": <aspect object>,
+        "4000003": <aspect object>,
+        "4000008": <aspect object>,
+        "4000009": <aspect object>
+    },
+    "4000009": {
+        "3000003": <aspect object>,
+        "6000007": <aspect object>,
+        "4000002": <aspect object>,
+        "4000003": <aspect object>,
+        "4000004": <aspect object>,
+        "4000007": <aspect object>,
+        "4000008": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
+    },
+    "6000003": {
+        "4000004": <aspect object>,
+        "4000010": <aspect object>
+    },
+    "4000007": {
+        "6000005": <aspect object>,
+        "4000003": <aspect object>,
+        "4000004": <aspect object>,
+        "4000006": <aspect object>,
+        "4000009": <aspect object>,
+        "4000010": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
+    },
+    "6000010": {
+        "4000001": <aspect object>,
+        "4000008": <aspect object>,
+        "4000011": <aspect object>,
+        "5000001": <aspect object>
     }
 }
 ```
 
-Each aspect object contains data about the aspect. For example, if we look for the Sun's index `4000001` we see its entry is a dict of four aspects - one of which is to index `4000002`, which is the Moon. Likewise the Moon's entry contains the same aspect to the Sun. Let's manually inspect this aspect object:
+Each aspect object contains data about the aspect. For example, if we look for the Sun's index `4000001` we see its entry is a dict of eight aspects - one of which is to index `4000002`, which is the Moon. Likewise the Moon's entry contains the same aspect to the Sun. Let's manually inspect this aspect object:
 
 ```python
 print(natal.aspects[4000001][4000002])
@@ -476,6 +542,8 @@ Which gives us this data:
 ```
 
 The active object is the Moon, index `4000002`, while the passive is the Sun, index `4000001`. This is of course to be expected since the Moon consistently travels faster than the sun. The `orb` property is the maximum orb allowed for this aspect as specified in the settings (this particular one defaulting to 6.0°) whereas the `difference` property contains the actual orb of this specific aspect - in this case, -5°42'03".
+
+The `movement` property says whether the aspect is applying (getting closer to exact) or separating, and is worked out from both chart objects' speeds. An aspect within the [`exact_orb`](5-settings.md#exact_orb) setting is reported as exact instead. In a `Transits` or `Progressed` chart created with `aspects_to`, the other chart is treated as standing still, so the transiting or progressed chart object is always the active one, and only its own motion decides whether the aspect is applying or separating.
 
 ### `natal.weightings`
 
